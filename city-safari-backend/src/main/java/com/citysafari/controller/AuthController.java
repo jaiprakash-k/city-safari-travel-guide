@@ -23,11 +23,6 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
-    /**
-     * Register a new user
-     * POST /api/auth/register
-     * Body: { "email": "user@example.com", "password": "password123", "fullName": "John Doe" }
-     */
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> register(@RequestBody Map<String, String> request) {
         String email = request.get("email");
@@ -53,7 +48,6 @@ public class AuthController {
             fullName = email.split("@")[0]; // Use email prefix as default name
         }
 
-        // Register user
         Map<String, Object> response = userService.registerUser(email, password, fullName);
 
         if ((Boolean) response.get("success")) {
@@ -62,12 +56,6 @@ public class AuthController {
             return ResponseEntity.badRequest().body(response);
         }
     }
-
-    /**
-     * Login user
-     * POST /api/auth/login
-     * Body: { "email": "user@example.com", "password": "password123" }
-     */
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> request) {
         String email = request.get("email");
