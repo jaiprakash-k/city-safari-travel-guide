@@ -289,13 +289,7 @@ Comprehensive documentation is available in the `docs/` directory:
 
 ## 📄 License
 
-[Add your license here]
-
----
-
-## 👥 Contributors
-
-[Add contributors here]
+This project is licensed under the MIT License. See the LICENSE file for details.
 
 ---
 
