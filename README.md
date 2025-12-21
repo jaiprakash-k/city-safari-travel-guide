@@ -1,154 +1,302 @@
-# City Safari Travel Guide
+# 🌍 City Safari
 
-Discover cities fast with AI‑assisted destination reports, live context, and a clean, responsive UI. This monorepo contains a Spring Boot backend and a React + Vite + Tailwind frontend.
+[![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-green.svg)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-38B2AC.svg)](https://tailwindcss.com/)
 
-- Backend: `city-safari-backend/` (Java 17, Spring Boot 3)
-- Frontend: `city-safari-frontend/` (React 18, Vite, Tailwind)
-- Docs: `docs/` (Architecture, UML, Implementation, Experimental Results, Future Scope, References)
+**AI-assisted city exploration platform that generates actionable destination reports using live context and structured composition.**
 
-## What it does
+City Safari helps users quickly understand a city by composing transport options, places, food, hotels, weather, events, and travel tips into a single, structured report with a clean, responsive UI.
 
-City Safari composes a destination report for a given city (optionally from an origin), returning a structured payload with sections your users can act on quickly:
+---
 
-- Transport options (when an origin is provided)
-- Getting around (local transit tips)
-- Must‑visit places (highlights with ratings and notes)
-- Local food (luxury and budget‑friendly picks)
-- Hotels (luxury and budget‑friendly options)
-- Weather (current and short forecast)
-- Events (high‑level upcoming activities)
-- Travel tips (practical pointers)
+## 📋 Table of Contents
 
-The frontend presents these sections with sticky tabs, smooth in‑page navigation, a sky/blue theme, and deep links to Google Maps for routes.
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [What It Does](#-what-it-does)
+- [Architecture](#-architecture)
+- [Prerequisites](#-prerequisites)
+- [Quick Start](#-quick-start)
+- [Configuration](#️-configuration)
+- [API Reference](#-api-reference)
+- [Project Structure](#-project-structure)
+- [Scripts](#-scripts)
+- [Security](#-security)
+- [Roadmap](#️-roadmap)
+- [Documentation](#-documentation)
 
-## Key features
+---
 
-- AI‑assisted content composition (Gemini) returned as a normalized DTO
-- Optional caching for faster repeat requests (DB‑backed cache)
-- Search history endpoints and client‑side history UX
-- City autocomplete, quick actions, and route deep links
-- Glassy sticky navbar with Home/About/Services scrolling
+## ✨ Features
 
-## Architecture at a glance
+- **AI-assisted content composition** using Gemini with a deterministic section schema
+- **Database-backed caching layer** for faster repeat requests
+- **Stateless REST API** with client-side navigation state
+- **Search history persistence** with clean CRUD endpoints
+- **Modular service layer** designed for provider replacement and future expansion
+- **Responsive UI** with sticky tabs and smooth in-page navigation
+- **Deep links to Google Maps** for routes and locations
 
-- React SPA talks only to the Spring Boot API over JSON
-- Composition pipeline merges AI sections and live context, then caches
+---
+
+## 🛠 Tech Stack
+
+### Backend
+- **Java 17**
+- **Spring Boot 3**
+- **REST API**
+- **MySQL**
+
+### Frontend
+- **React 18**
+- **Vite**
+- **Tailwind CSS**
+
+### AI
+- **Gemini API** (structured content generation)
+
+### Architecture
+- DTO-based composition
+- Cache-first design
+- Clean service layering
+
+---
+
+## 🎯 What It Does
+
+City Safari composes a destination report for a given city (optionally from an origin), returning a structured, UI-ready payload with the following sections:
+
+- 🚗 **Transport options** (when an origin is provided)
+- 🚇 **Getting around** (local transit tips)
+- 📍 **Must-visit places** (highlights with ratings and notes)
+- 🍽️ **Local food** (luxury and budget-friendly picks)
+- 🏨 **Hotels** (luxury and budget-friendly options)
+- ☀️ **Weather** (current and short forecast)
+- 🎉 **Events** (high-level upcoming activities)
+- 💡 **Travel tips** (practical pointers)
+
+All sections are returned as a normalized DTO to ensure predictable rendering, extensibility, and clean separation between backend composition and frontend presentation.
+
+The frontend presents these sections using sticky tabs, smooth in-page navigation, a sky/blue theme, and deep links to Google Maps for routes.
+
+---
+
+## 🏗 Architecture
+
+- React SPA communicates only with the Spring Boot REST API over JSON
+- A composition pipeline merges AI-generated sections with contextual data and applies caching
 - MySQL stores users, preferences, search history, and cached reports
-- Designed for clean extensibility (more providers, richer personalization)
+- Designed for testability, extensibility, and incremental feature growth without breaking API contracts
 
-See `docs/architecture.md` for diagrams and `docs/implementation.md` for a narrative walkthrough. UML diagrams are included.
+> See `docs/architecture.md` for diagrams and `docs/implementation.md` for a detailed walkthrough. UML diagrams are included.
 
-## Prerequisites
+---
 
-- Java 17+
-- Maven 3.8+
-- Node.js 18+ and npm
-- MySQL 8.0+ (or compatible)
+## 📦 Prerequisites
 
-## Quick start
+- **Java 17+**
+- **Maven 3.8+**
+- **Node.js 18+** and npm
+- **MySQL 8.0+** (or compatible)
 
-1) Backend — configure, provision DB, run
+A fresh setup can be running locally in under 5 minutes using the steps below.
 
-- Create your database and tables (optional but recommended):
-  - Run `city-safari-backend/database/schema.sql` in your MySQL instance.
-- Set environment variables (recommended) in your shell or IDE run config:
-  - `GEMINI_API_KEY` — your Gemini API key
-  - `DB_URL` — e.g. `jdbc:mysql://localhost:3306/citysafari_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true`
-  - `DB_USERNAME` — e.g. `root`
-  - `DB_PASSWORD` — your MySQL password
-- Start the API (runs on port 8080 by default):
+---
 
-```bash
-cd city-safari-backend
-mvn spring-boot:run
-```
+## 🚀 Quick Start
 
-2) Frontend — install and run dev server
+### Backend Setup
+
+1. **Create the database and tables:**
+   ```bash
+   # Run the schema SQL file in your MySQL instance
+   mysql -u your_username -p < city-safari-backend/database/schema.sql
+   ```
+
+2. **Set environment variables:**
+   ```bash
+   export GEMINI_API_KEY="your_gemini_api_key"
+   export DB_URL="jdbc:mysql://localhost:3306/citysafari_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+   export DB_USERNAME="your_db_username"
+   export DB_PASSWORD="your_db_password"
+   ```
+
+3. **Start the API (default port 8080):**
+   ```bash
+   cd city-safari-backend
+   mvn spring-boot:run
+   ```
+
+### Frontend Setup
 
 ```bash
 cd city-safari-frontend
 npm install
 npm run dev
-# Vite serves on http://localhost:5173 by default
 ```
 
-Open http://localhost:5173 and generate a report.
+Vite serves the app at `http://localhost:5173` by default.
 
-Note: CORS origins are configured in `city-safari-backend/src/main/resources/application.properties` via `cors.allowed-origins`. Update if needed (e.g., when using a different port/host).
+Open the URL and generate a city report!
 
-## Configuration
+> **Note:** CORS origins are configured in `city-safari-backend/src/main/resources/application.properties` via `cors.allowed-origins`.
 
-Backend configuration (with safe environment overrides):
+---
 
-- `server.port=8080`
-- `gemini.api.key=${GEMINI_API_KEY:...}` (environment variable strongly recommended)
-- `gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`
-- `cors.allowed-origins=http://localhost:3000,http://localhost:5173`
-- `spring.datasource.*` (use `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` to override)
+## ⚙️ Configuration
 
-Database schema lives in `city-safari-backend/database/schema.sql`.
+Backend configuration supports safe environment overrides:
 
-## API (quick reference)
-
-Base URL: `http://localhost:8080/api`
-
-- GET `/report`
-  - Params: `city` (required), `fromCity` (optional), `userId` (optional)
-  - Returns: DestinationReport DTO (transport, gettingAround, places, food, hotels, tips, weather, events)
-- GET `/history`
-  - Params: `userId` (required)
-  - Returns: recent searches for the user
-- DELETE `/history/{id}`
-  - Deletes one history item by id
-- DELETE `/history?userId=...`
-  - Clears all history for the user
-
-Note: Weather in the current code path is composed via AI; external provider hooks are designed for future enhancement.
-
-## Project structure
-
-```
-city-safari-backend/
-  pom.xml
-  database/schema.sql
-  src/main/java/com/citysafari/
-    controller/ (TravelController, AuthController)
-    service/ (GeminiService, UserService)
-    repository/ (UserRepository, SearchHistoryRepository, TravelReportCacheRepository, ...)
-    entity/ (User, SearchHistory, TravelReportCache, ...)
-  src/main/resources/application.properties
-city-safari-frontend/
-  package.json
-  src/ (App.jsx, components/...)
-Docs/
-  architecture.md, implementation.md, experimental-results.md, future-scope.md, references.md, conclusion.md
+```properties
+server.port=8080
+gemini.api.key=${GEMINI_API_KEY:...}
+gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent
+cors.allowed-origins=http://localhost:3000,http://localhost:5173
+spring.datasource.* # Override using DB_URL, DB_USERNAME, DB_PASSWORD
 ```
 
-## Scripts
+> **Important:** A valid Gemini API key is required for report generation. Without it, the API returns a validation error.
 
-- Backend: `mvn spring-boot:run` (dev)
-- Frontend: `npm run dev` (dev), `npm run build` (prod), `npm run preview` (serve build)
+Database schema is located at: `city-safari-backend/database/schema.sql`
 
-## Security and secrets
+---
 
-- Do not hardcode API keys. Prefer environment variables (`GEMINI_API_KEY`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`).
-- Update `cors.allowed-origins` to trusted origins only.
+## 📡 API Reference
 
-## Roadmap (high level)
+**Base URL:** `http://localhost:8080/api`
 
-- Integrate live geocoding + weather provider into the composition flow
-- Personalized itineraries, richer ranking, and improved cache freshness policies
-- Expanded data sources (Places/Events/Transit) and collaborative features
+### `GET /report`
 
-## Documentation
+Generate a destination report for a city.
 
-- Architecture: `docs/architecture.md`
-- Implementation: `docs/implementation.md`
-- Experimental Results & Analysis: `docs/experimental-results.md`
-- Future Scope: `docs/future-scope.md`
-- References: `docs/references.md`
-- Conclusion: `docs/conclusion.md`
+**Parameters:**
+- `city` (required) - Destination city name
+- `fromCity` (optional) - Origin city for transport options
+- `userId` (optional) - User identifier for history tracking
 
-## License
+**Returns:**
+```json
+{
+  "transport": [...],
+  "gettingAround": {...},
+  "places": [...],
+  "food": {...},
+  "hotels": {...},
+  "weather": {...},
+  "events": [...],
+  "tips": [...]
+}
+```
 
-This project currently does not include a license. If you plan to open-source it, consider adding one (e.g., MIT).
+### `GET /history`
+
+Retrieve user's search history.
+
+**Parameters:**
+- `userId` (required) - User identifier
+
+**Returns:** Array of recent search history entries
+
+### `DELETE /history/{id}`
+
+Delete a single history entry.
+
+### `DELETE /history?userId=...`
+
+Clear all history for a user.
+
+All endpoints return JSON and follow a stable DTO contract intended for frontend and third-party clients.
+
+---
+
+## 📁 Project Structure
+
+```
+city-safari/
+├── city-safari-backend/
+│   ├── pom.xml
+│   ├── database/
+│   │   └── schema.sql
+│   └── src/main/
+│       ├── java/com/citysafari/
+│       │   ├── controller/
+│       │   ├── service/
+│       │   ├── repository/
+│       │   └── entity/
+│       └── resources/
+│           └── application.properties
+├── city-safari-frontend/
+│   ├── package.json
+│   └── src/
+└── docs/
+    ├── architecture.md
+    ├── implementation.md
+    ├── experimental-results.md
+    ├── future-scope.md
+    ├── references.md
+    └── conclusion.md
+```
+
+---
+
+## 🎬 Scripts
+
+### Backend
+```bash
+mvn spring-boot:run
+```
+
+### Frontend
+```bash
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run preview  # Preview production build
+```
+
+---
+
+## 🔒 Security
+
+- **Do not hardcode API keys**
+- **Use environment variables for secrets**
+- **Restrict `cors.allowed-origins` to trusted domains only**
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Integrate live geocoding and external weather providers
+- [ ] Personalized itineraries and improved ranking strategies
+- [ ] Enhanced cache freshness policies
+- [ ] Expanded data sources for places, events, and transit
+
+---
+
+## 📚 Documentation
+
+Comprehensive documentation is available in the `docs/` directory:
+
+- **Architecture Overview** - System design and component diagrams
+- **Implementation Guide** - Detailed technical walkthrough
+- **Experimental Results** - Performance analysis and testing
+- **Future Scope** - Planned features and enhancements
+- **References** - External resources and citations
+- **Conclusion** - Project summary and outcomes
+
+---
+
+## 📄 License
+
+[Add your license here]
+
+---
+
+## 👥 Contributors
+
+[Add contributors here]
+
+---
+
+**Made with ❤️ for travelers and explorers**
